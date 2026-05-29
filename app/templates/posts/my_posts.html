@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}My Posts · DevBlog{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>My Posts</h1>
+  <a href="{{ url_for('posts.create') }}" class="btn-primary">+ New Post</a>
+</div>
+<table class="data-table">
+  <thead>
+    <tr><th>Title</th><th>Category</th><th>Status</th><th>Views</th><th>Date</th><th>Actions</th></tr>
+  </thead>
+  <tbody>
+    {% for post in posts %}
+    <tr>
+      <td><a href="{{ url_for('posts.detail', slug=post.slug) }}">{{ post.title }}</a></td>
+      <td>{{ post.category }}</td>
+      <td><span class="badge {% if post.is_published %}badge-green{% else %}badge-gray{% endif %}">
+        {{ 'Published' if post.is_published else 'Draft' }}</span></td>
+      <td>{{ post.views }}</td>
+      <td>{{ post.created_at.strftime('%b %d, %Y') }}</td>
+      <td class="actions">
+        <a href="{{ url_for('posts.edit', post_id=post.id) }}">Edit</a>
+        <form method="POST" action="{{ url_for('posts.delete', post_id=post.id) }}"
+              onsubmit="return confirm('Delete?')" style="display:inline">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="link-danger">Delete</button>
+        </form>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6" class="empty-state">No posts yet.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

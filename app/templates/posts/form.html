@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}{{ action }} Post · DevBlog{% endblock %}
+{% block content %}
+<div class="form-container">
+  <h1>{{ action }} Post</h1>
+  <form method="POST" class="post-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <label>Title *
+      <input type="text" name="title" maxlength="200" required
+             value="{{ post.title if post else '' }}">
+    </label>
+
+    <label>Category
+      <input type="text" name="category" maxlength="80" placeholder="e.g. Technology, Cloud, DevOps"
+             value="{{ post.category if post else 'General' }}">
+    </label>
+
+    <label>Excerpt (short description)
+      <textarea name="excerpt" rows="2" maxlength="400" placeholder="Brief summary shown in listing...">{{ post.excerpt if post else '' }}</textarea>
+    </label>
+
+    <label>Content * (HTML allowed: &lt;p&gt;, &lt;h2&gt;, &lt;ul&gt;, &lt;strong&gt;, etc.)
+      <textarea name="content" rows="16" required placeholder="Write your post here...">{{ post.content if post else '' }}</textarea>
+    </label>
+
+    <label>Image URL (optional, e.g. from S3)
+      <input type="url" name="image_url" placeholder="https://your-bucket.s3.amazonaws.com/image.jpg"
+             value="{{ post.image_url if post else '' }}">
+    </label>
+
+    <label class="checkbox-label">
+      <input type="checkbox" name="is_published" {% if post and post.is_published %}checked{% endif %}>
+      Publish immediately
+    </label>
+
+    <div class="form-actions">
+      <button type="submit" class="btn-primary">{{ action }} Post</button>
+      <a href="{{ url_for('posts.index') }}" class="btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

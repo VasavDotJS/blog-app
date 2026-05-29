@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}{{ post.title }} · DevBlog{% endblock %}
+{% block content %}
+<article class="post-detail">
+  <header class="post-header">
+    <span class="cat-badge">{{ post.category }}</span>
+    <h1>{{ post.title }}</h1>
+    <div class="post-meta">
+      <span>By <strong>{{ post.author.username }}</strong></span>
+      <span>{{ post.created_at.strftime('%B %d, %Y') }}</span>
+      <span>{{ post.views }} views</span>
+    </div>
+  </header>
+
+  {% if post.image_url %}
+    <img src="{{ post.image_url }}" alt="{{ post.title }}" class="post-hero-img">
+  {% endif %}
+
+  <div class="post-content">
+    {{ post.content | safe }}
+  </div>
+
+  {% if current_user.is_authenticated and (current_user.id == post.user_id or current_user.is_admin()) %}
+  <div class="post-actions">
+    <a href="{{ url_for('posts.edit', post_id=post.id) }}" class="btn-secondary">Edit</a>
+    <form method="POST" action="{{ url_for('posts.delete', post_id=post.id) }}"
+          onsubmit="return confirm('Delete this post?')" style="display:inline">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn-danger">Delete</button>
+    </form>
+  </div>
+  {% endif %}
+</article>
+<div class="back-link"><a href="{{ url_for('posts.index') }}">&larr; Back to all posts</a></div>
+{% endblock %}

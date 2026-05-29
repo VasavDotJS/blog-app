@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}DevBlog · Home{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Latest Posts</h1>
+  <p class="subtitle">Thoughts on technology, cloud, and development.</p>
+</div>
+
+<div class="category-bar">
+  <a href="{{ url_for('posts.index') }}" class="cat-tag {% if not selected %}active{% endif %}">All</a>
+  {% for (cat,) in categories %}
+    <a href="{{ url_for('posts.index', category=cat) }}"
+       class="cat-tag {% if selected == cat %}active{% endif %}">{{ cat }}</a>
+  {% endfor %}
+</div>
+
+<div class="post-grid">
+  {% for post in posts.items %}
+  <article class="post-card">
+    {% if post.image_url %}
+      <img src="{{ post.image_url }}" alt="{{ post.title }}" class="post-img" loading="lazy">
+    {% endif %}
+    <div class="post-body">
+      <span class="cat-badge">{{ post.category }}</span>
+      <h2><a href="{{ url_for('posts.detail', slug=post.slug) }}">{{ post.title }}</a></h2>
+      <p class="post-excerpt">{{ post.excerpt }}</p>
+      <div class="post-meta">
+        <span>{{ post.author.username }}</span>
+        <span>{{ post.created_at.strftime('%b %d, %Y') }}</span>
+        <span>{{ post.views }} views</span>
+      </div>
+    </div>
+  </article>
+  {% else %}
+    <p class="empty-state">No posts yet. <a href="{{ url_for('posts.create') }}">Write the first one!</a></p>
+  {% endfor %}
+</div>
+
+{% if posts.pages > 1 %}
+<div class="pagination">
+  {% if posts.has_prev %}
+    <a href="{{ url_for('posts.index', page=posts.prev_num, category=selected) }}">&larr; Prev</a>
+  {% endif %}
+  <span>Page {{ posts.page }} of {{ posts.pages }}</span>
+  {% if posts.has_next %}
+    <a href="{{ url_for('posts.index', page=posts.next_num, category=selected) }}">Next &rarr;</a>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

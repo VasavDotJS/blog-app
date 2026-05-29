@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Register · DevBlog{% endblock %}
+{% block content %}
+<div class="auth-container">
+  <h1>Create account</h1>
+  <form method="POST" action="{{ url_for('auth.register') }}" class="auth-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Username
+      <input type="text" name="username" required minlength="3" maxlength="80">
+    </label>
+    <label>Email
+      <input type="email" name="email" required maxlength="120">
+    </label>
+    <label>Password
+      <input type="password" name="password" required minlength="8" autocomplete="new-password">
+    </label>
+    <button type="submit" class="btn-primary">Create account</button>
+  </form>
+  <p class="auth-footer">Already have an account? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+</div>
+{% endblock %}

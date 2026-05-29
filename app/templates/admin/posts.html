@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}Manage Posts · Admin{% endblock %}
+{% block content %}
+<div class="admin-header">
+  <h1>Manage Posts</h1>
+  <div class="admin-nav">
+    <a href="{{ url_for('admin.dashboard') }}">Overview</a>
+    <a href="{{ url_for('admin.users') }}">Users</a>
+    <a href="{{ url_for('admin.posts') }}" class="active">Posts</a>
+  </div>
+</div>
+<table class="data-table">
+  <thead><tr><th>Title</th><th>Author</th><th>Category</th><th>Status</th><th>Views</th><th>Date</th><th>Actions</th></tr></thead>
+  <tbody>
+    {% for p in posts %}
+    <tr>
+      <td><a href="{{ url_for('posts.detail', slug=p.slug) }}">{{ p.title[:50] }}</a></td>
+      <td>{{ p.author.username }}</td>
+      <td>{{ p.category }}</td>
+      <td><span class="badge {% if p.is_published %}badge-green{% else %}badge-gray{% endif %}">
+        {{ 'Live' if p.is_published else 'Draft' }}</span></td>
+      <td>{{ p.views }}</td>
+      <td>{{ p.created_at.strftime('%b %d, %Y') }}</td>
+      <td class="actions">
+        <form method="POST" action="{{ url_for('admin.toggle_post', post_id=p.id) }}" style="display:inline">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="link-btn">{{ 'Unpublish' if p.is_published else 'Publish' }}</button>
+        </form>
+        <form method="POST" action="{{ url_for('admin.delete_post', post_id=p.id) }}"
+              onsubmit="return confirm('Delete?')" style="display:inline">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="link-danger">Delete</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

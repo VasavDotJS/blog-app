@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard · DevBlog{% endblock %}
+{% block content %}
+<div class="admin-header">
+  <h1>Admin Dashboard</h1>
+  <div class="admin-nav">
+    <a href="{{ url_for('admin.dashboard') }}" class="{% if request.endpoint == 'admin.dashboard' %}active{% endif %}">Overview</a>
+    <a href="{{ url_for('admin.users') }}" class="{% if request.endpoint == 'admin.users' %}active{% endif %}">Users</a>
+    <a href="{{ url_for('admin.posts') }}" class="{% if request.endpoint == 'admin.posts' %}active{% endif %}">Posts</a>
+  </div>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-card">
+    <div class="stat-num">{{ total_users }}</div>
+    <div class="stat-label">Total Users</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num">{{ total_posts }}</div>
+    <div class="stat-label">Total Posts</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num">{{ published }}</div>
+    <div class="stat-label">Published</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num">{{ total_views }}</div>
+    <div class="stat-label">Total Views</div>
+  </div>
+</div>
+
+<div class="admin-panels">
+  <section>
+    <h2>Recent Users</h2>
+    <table class="data-table">
+      <thead><tr><th>Username</th><th>Role</th><th>Joined</th></tr></thead>
+      <tbody>
+        {% for u in recent_users %}
+        <tr>
+          <td>{{ u.username }}</td>
+          <td><span class="badge {% if u.is_admin() %}badge-blue{% else %}badge-gray{% endif %}">{{ u.role }}</span></td>
+          <td>{{ u.created_at.strftime('%b %d, %Y') }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  <section>
+    <h2>Recent Posts</h2>
+    <table class="data-table">
+      <thead><tr><th>Title</th><th>Author</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for p in recent_posts %}
+        <tr>
+          <td><a href="{{ url_for('posts.detail', slug=p.slug) }}">{{ p.title[:40] }}</a></td>
+          <td>{{ p.author.username }}</td>
+          <td><span class="badge {% if p.is_published %}badge-green{% else %}badge-gray{% endif %}">
+            {{ 'Live' if p.is_published else 'Draft' }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+</div>
+{% endblock %}
